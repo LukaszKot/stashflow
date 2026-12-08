@@ -1,0 +1,202 @@
+/*
+ * Stashflow context map (Context Mapper DSL).
+ * Stage 4 source of truth. NOT YET VALIDATED: the tool choice is subject to spike E2-0
+ * (agentic-development/docs/plan.md §6.2). context-map.md renders the same map in Mermaid.
+ */
+
+ContextMap StashflowContextMap {
+	type = SYSTEM_LANDSCAPE
+	state = TO_BE
+
+	contains Access, Integrations, Ledger, Investments, Budgeting, Forecasting, Reporting
+	contains EntraExternalId, NBP, EnableBanking, IbkrFlex, CoinGecko
+
+	/* R1 */
+	EntraExternalId [U] -> [D,CF] Access
+
+	/* R2: Access is upstream of every module */
+	Access [U,OHS,PL] -> [D,CF] Ledger
+	Access [U,OHS,PL] -> [D,CF] Budgeting
+	Access [U,OHS,PL] -> [D,CF] Investments
+	Access [U,OHS,PL] -> [D,CF] Forecasting
+	Access [U,OHS,PL] -> [D,CF] Reporting
+
+	/* R3: external systems behind the Integrations ACL */
+	NBP [U] -> [D,ACL] Integrations
+	EnableBanking [U] -> [D,ACL] Integrations
+	IbkrFlex [U] -> [D,ACL] Integrations
+	CoinGecko [U] -> [D,ACL] Integrations
+
+	/* R4-R6 */
+	Integrations [U,OHS,PL] -> [D,CF] Ledger
+	Integrations [U,OHS,PL] -> [D,CF] Budgeting
+	Integrations [U,OHS,PL] -> [D,CF] Investments
+
+	/* R7: Ledger supplies, Budgeting is the customer */
+	Ledger [U,S] -> [D,C] Budgeting
+
+	/* R8-R11 */
+	Ledger [U,OHS,PL] -> [D,CF] Investments
+	Investments [U,OHS,PL] -> [D,CF] Budgeting
+	Budgeting [U,OHS,PL] -> [D,CF] Forecasting
+	Ledger [U,OHS,PL] -> [D,CF] Forecasting
+
+	/* R12 */
+	Ledger [U,OHS,PL] -> [D,CF] Reporting
+	Budgeting [U,OHS,PL] -> [D,CF] Reporting
+	Forecasting [U,OHS,PL] -> [D,CF] Reporting
+}
+
+Domain PersonalFinance {
+	Subdomain AllocationPlanning {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Turn the owner's flow rules into an approved, batched transfer plan each cycle."
+	}
+	Subdomain Forecast {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Project balances by replaying the real rules under scenarios."
+	}
+	Subdomain Bookkeeping {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Accounts, envelopes, movements, transfers and envelope debt."
+	}
+	Subdomain Portfolio {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Investment valuation and target allocation."
+	}
+	Subdomain Insights {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Cash flow, Sankey, net worth, spending and reviews."
+	}
+	Subdomain Sharing {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Account membership, roles and ownership shares."
+	}
+	Subdomain ExternalData {
+		type = GENERIC_SUBDOMAIN
+		domainVisionStatement = "FX rates, prices, bank balances and broker positions."
+	}
+}
+
+BoundedContext Budgeting implements AllocationPlanning {
+	type = FEATURE
+	responsibilities = "Reconciliation", "Rule sets and versions", "Plan engine", "Single plan approval"
+	implementationTechnology = ".NET module Stashflow.Budgeting"
+
+	Aggregate Cycle {
+		Entity Cycle { aggregateRoot }
+	}
+	Aggregate Plan {
+		Entity Plan { aggregateRoot }
+	}
+	Aggregate RuleSet {
+		Entity RuleSet { aggregateRoot }
+	}
+}
+
+BoundedContext Forecasting implements Forecast {
+	type = FEATURE
+	responsibilities = "Scenarios", "Planned expenses", "Forecast replay"
+	implementationTechnology = ".NET module Stashflow.Forecasting"
+
+	Aggregate Scenario {
+		Entity Scenario { aggregateRoot }
+	}
+	Aggregate PlannedExpense {
+		Entity PlannedExpense { aggregateRoot }
+	}
+}
+
+BoundedContext Ledger implements Bookkeeping {
+	type = FEATURE
+	responsibilities = "Accounts and envelopes", "Movements and positions", "Snapshots", "Transfers", "Envelope debt"
+	implementationTechnology = ".NET module Stashflow.Ledger"
+
+	Aggregate Institution {
+		Entity Institution { aggregateRoot }
+	}
+	Aggregate Account {
+		Entity Account { aggregateRoot }
+	}
+	Aggregate Envelope {
+		Entity Envelope { aggregateRoot }
+	}
+	Aggregate Movement {
+		Entity Movement { aggregateRoot }
+	}
+	Aggregate BalanceSnapshot {
+		Entity BalanceSnapshot { aggregateRoot }
+	}
+	Aggregate Transfer {
+		Entity Transfer { aggregateRoot }
+	}
+	Aggregate Counterparty {
+		Entity Counterparty { aggregateRoot }
+	}
+	Aggregate Category {
+		Entity Category { aggregateRoot }
+	}
+}
+
+BoundedContext Investments implements Portfolio {
+	type = FEATURE
+	responsibilities = "Instruments and holdings", "Valuation", "Portfolio targets and drift"
+	implementationTechnology = ".NET module Stashflow.Investments"
+
+	Aggregate Instrument {
+		Entity Instrument { aggregateRoot }
+	}
+	Aggregate Holding {
+		Entity Holding { aggregateRoot }
+	}
+	Aggregate PortfolioGroup {
+		Entity PortfolioGroup { aggregateRoot }
+	}
+}
+
+BoundedContext Reporting implements Insights {
+	type = FEATURE
+	responsibilities = "Read models only"
+	implementationTechnology = ".NET module Stashflow.Reporting"
+}
+
+BoundedContext Access implements Sharing {
+	type = FEATURE
+	responsibilities = "User profile", "Account membership and ownership", "Invitations"
+	implementationTechnology = ".NET module Stashflow.Access"
+
+	Aggregate UserProfile {
+		Entity UserProfile { aggregateRoot }
+	}
+	Aggregate AccountMembership {
+		Entity AccountMembership { aggregateRoot }
+	}
+	Aggregate AccountInvitation {
+		Entity AccountInvitation { aggregateRoot }
+	}
+}
+
+BoundedContext Integrations implements ExternalData {
+	type = FEATURE
+	responsibilities = "ACL to NBP, Enable Banking, IBKR Flex, CoinGecko", "Rate and price caches", "Connections"
+	implementationTechnology = ".NET module Stashflow.Integrations"
+
+	Aggregate BankConnection {
+		Entity BankConnection { aggregateRoot }
+	}
+	Aggregate BrokerConnection {
+		Entity BrokerConnection { aggregateRoot }
+	}
+	Aggregate FxRate {
+		Entity FxRate { aggregateRoot }
+	}
+	Aggregate PriceQuote {
+		Entity PriceQuote { aggregateRoot }
+	}
+}
+
+BoundedContext EntraExternalId { type = SYSTEM }
+BoundedContext NBP { type = SYSTEM }
+BoundedContext EnableBanking { type = SYSTEM }
+BoundedContext IbkrFlex { type = SYSTEM }
+BoundedContext CoinGecko { type = SYSTEM }
