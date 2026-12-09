@@ -10,6 +10,17 @@ Stashflow models personal (and sole-trader) money as a graph of accounts, envelo
 - [Test scenarios](docs/design/solution/test-scenarios.md)
 - [Context map](docs/design/contexts/context-map.md)
 
+## Build and test
+
+The API is a .NET 11 modular monolith in [`api/`](api) (layout in [ADR-0003](docs/adr/0003-modular-monolith-per-bounded-context.md)).
+
+```sh
+cd api
+dotnet build
+dotnet test
+dotnet format --verify-no-changes
+```
+
 ## License
 
 [MIT](LICENSE)
