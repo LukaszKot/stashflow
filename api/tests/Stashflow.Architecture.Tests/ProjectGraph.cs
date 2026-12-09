@@ -4,9 +4,6 @@ namespace Stashflow.Architecture.Tests;
 
 public sealed record ProjectReference(string From, string To);
 
-// The direct ProjectReference edges between the projects under api/src.
-// Read from the csproj files rather than the compiled assemblies: the compiler
-// drops a reference whose types are never used, so it wouldn't show up there.
 public sealed record ProjectGraph(IReadOnlyList<string> Projects, IReadOnlyList<ProjectReference> References)
 {
     public static ProjectGraph Load()

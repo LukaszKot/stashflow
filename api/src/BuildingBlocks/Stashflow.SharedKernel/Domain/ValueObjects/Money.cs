@@ -1,7 +1,5 @@
 namespace Stashflow.SharedKernel.Domain.ValueObjects;
 
-// Arithmetic and comparisons need the same currency on both sides; mixing
-// currencies is a bug, so it throws. Nothing rounds here (spec §7.3).
 public sealed record Money(decimal Amount, Currency Currency)
 {
     public static Money Zero(Currency currency) => new(0m, currency);

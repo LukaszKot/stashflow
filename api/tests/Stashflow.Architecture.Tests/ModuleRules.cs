@@ -1,14 +1,11 @@
 namespace Stashflow.Architecture.Tests;
 
-// ADR-0003 and the context map's direction rule, checked on project references.
-// Module projects are named Stashflow.<Module>.<Layer>.
 public static class ModuleRules
 {
     public const string SharedKernel = "Stashflow.SharedKernel";
 
     public static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Contracts"];
 
-    // Context map R2, R4–R12: the modules whose Contracts each module may reference.
     public static readonly IReadOnlyDictionary<string, string[]> AllowedUpstreams = new Dictionary<string, string[]>
     {
         ["Access"] = [],
@@ -20,7 +17,6 @@ public static class ModuleRules
         ["Reporting"] = ["Access", "Ledger", "Budgeting", "Forecasting"],
     };
 
-    // Returns one message per reference that breaks a rule.
     public static IEnumerable<string> Violations(IEnumerable<ProjectReference> references) =>
         references
             .Select(reference => Check(reference) is { } rule ? $"{reference.From} -> {reference.To}: {rule}" : null)
@@ -33,7 +29,6 @@ public static class ModuleRules
             return "SharedKernel depends on no module.";
         }
 
-        // Hosts compose the modules; there are no rules for them.
         if (ModuleProject.Parse(reference.From) is not { } from || reference.To == SharedKernel)
         {
             return null;

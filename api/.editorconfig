@@ -392,10 +392,8 @@ dotnet_naming_style.s_camelcase.capitalization = camel_case
 
 #### Analyzer overrides ####
 
-# The API is consumed from C# only, so names such as Error are fine.
 [*.cs]
 dotnet_diagnostic.CA1716.severity = none
 
-# Test names read as sentences: A_failure_carries_its_error.
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none

@@ -22,13 +22,13 @@ public class ModuleBoundaryTests
         Assert.Empty(ModuleRules.Violations(Graph.References));
 
     [Theory]
-    [InlineData("Stashflow.Ledger.Application", "Stashflow.Budgeting.Contracts")] // downstream, against the direction rule
-    [InlineData("Stashflow.Access.Infrastructure", "Stashflow.Ledger.Contracts")] // Access has no upstream module
-    [InlineData("Stashflow.Budgeting.Application", "Stashflow.Ledger.Domain")] // another module's internals
+    [InlineData("Stashflow.Ledger.Application", "Stashflow.Budgeting.Contracts")]
+    [InlineData("Stashflow.Access.Infrastructure", "Stashflow.Ledger.Contracts")]
+    [InlineData("Stashflow.Budgeting.Application", "Stashflow.Ledger.Domain")]
     [InlineData("Stashflow.Budgeting.Infrastructure", "Stashflow.Ledger.Infrastructure")]
-    [InlineData("Stashflow.Ledger.Domain", "Stashflow.Access.Contracts")] // Domain depends only on SharedKernel
+    [InlineData("Stashflow.Ledger.Domain", "Stashflow.Access.Contracts")]
     [InlineData("Stashflow.Ledger.Domain", "Stashflow.Ledger.Application")]
-    [InlineData("Stashflow.Ledger.Contracts", "Stashflow.Access.Contracts")] // Contracts depend only on SharedKernel
+    [InlineData("Stashflow.Ledger.Contracts", "Stashflow.Access.Contracts")]
     [InlineData("Stashflow.Ledger.Contracts", "Stashflow.Ledger.Domain")]
     [InlineData("Stashflow.Ledger.Application", "Stashflow.Ledger.Infrastructure")]
     [InlineData("Stashflow.SharedKernel", "Stashflow.Ledger.Contracts")]

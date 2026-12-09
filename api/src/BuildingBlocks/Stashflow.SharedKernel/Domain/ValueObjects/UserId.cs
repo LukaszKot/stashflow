@@ -2,7 +2,6 @@ using Stashflow.SharedKernel.Results;
 
 namespace Stashflow.SharedKernel.Domain.ValueObjects;
 
-// The Entra External ID object id (oid) of the signed-in user.
 public sealed record UserId
 {
     private UserId(Guid value) => Value = value;
