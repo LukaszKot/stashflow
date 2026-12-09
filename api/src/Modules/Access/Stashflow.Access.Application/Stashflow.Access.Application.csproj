@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Stashflow.Access.Domain/Stashflow.Access.Domain.csproj" />
+    <ProjectReference Include="../Stashflow.Access.Contracts/Stashflow.Access.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -48,6 +48,7 @@ stashflow/
 ```
 
 **Conventions**:
+- **Domain folders**: value objects go in `Domain/ValueObjects/`, entities and aggregates in `Domain/Entities/`, with namespaces matching the folders. This applies to SharedKernel and to every module's Domain project.
 - **Requests**: one handler per command or query (`<Verb><Noun>Handler`) in Application, called from the module's endpoint group.
 - **Domain events**: raised by aggregates and dispatched in-process, inside the module's transaction, to handlers in the **same module** (the stage-3 policies).
 - **Cross-module effects** are **integration messages** (§4.2): a command or event written to the module's **outbox** in the same transaction, then sent by the dispatcher to Service Bus and processed by the receiver with **inbox** deduplication (ADR-0004). **Cross-module reads** are synchronous `Contracts` queries. A transaction never spans two modules' schemas.
@@ -366,7 +367,7 @@ Figures are **estimates to confirm** with `mcp__azure__pricing` in the infra tic
 | Domain unit | xUnit | Aggregates' invariants. **PlanEngine golden tests**: the §4 case study and the loop case. TransferBatcher. Forecaster consistency. Fill-underweight. Ledger property test: a projection rebuild equals the incremental projection | Every PR |
 | Integration | xUnit + Testcontainers (SQL Server) + WebApplicationFactory, with the **in-memory transport** | Every endpoint. **Tenant isolation per endpoint** (user A vs user B). Viewer can't write. Outbox written atomically with the change. Inbox deduplication under redelivery. Process managers (§4.3) | Every PR |
 | Messaging | Testcontainers + **Azure Service Bus emulator** | The transport adapter end to end: dispatch → queue → receive → inbox, dead-lettering after max delivery | Every PR (emulator availability to verify in the first ticket) |
-| Architecture | NetArchTest (or ArchUnitNET) | ADR-0003 rules and the allowed context-map edges | Every PR |
+| Architecture | xUnit over the `ProjectReference` graph in the csproj files (not NetArchTest: the compiler drops unused references, so an added but unused reference wouldn't show in the assemblies) | ADR-0003 rules and the allowed context-map edges | Every PR |
 | Contract | xUnit with recorded fixtures | Integrations ACL against sanitized vendor responses | Every PR |
 | End to end | Playwright (`e2e/`) | The budgeting happy path (start → balances → reconcile → review → approve → initiate → settle), expense with a payback offer, a shared account | Merge to main |
 | iOS | XCTest (light) | Quick-expense form validation, checklist state mapping | iOS workflow |
