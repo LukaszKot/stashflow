@@ -8,7 +8,10 @@ public sealed record Currency
 
     public string Code { get; }
 
-    public static Result<Currency> Create(string code) => throw new NotImplementedException();
+    public static Result<Currency> Create(string code) =>
+        code is [>= 'A' and <= 'Z', >= 'A' and <= 'Z', >= 'A' and <= 'Z']
+            ? new Currency(code)
+            : SharedKernelErrors.InvalidCurrency;
 
     public override string ToString() => Code;
 }

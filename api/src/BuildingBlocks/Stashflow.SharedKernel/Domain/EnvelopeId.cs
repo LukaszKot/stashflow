@@ -8,9 +8,10 @@ public sealed record EnvelopeId
 
     public Guid Value { get; }
 
-    public static Result<EnvelopeId> Create(Guid value) => throw new NotImplementedException();
+    public static Result<EnvelopeId> Create(Guid value) =>
+        value == Guid.Empty ? SharedKernelErrors.EmptyEnvelopeId : new EnvelopeId(value);
 
-    public static EnvelopeId New() => throw new NotImplementedException();
+    public static EnvelopeId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

@@ -8,9 +8,10 @@ public sealed record AccountId
 
     public Guid Value { get; }
 
-    public static Result<AccountId> Create(Guid value) => throw new NotImplementedException();
+    public static Result<AccountId> Create(Guid value) =>
+        value == Guid.Empty ? SharedKernelErrors.EmptyAccountId : new AccountId(value);
 
-    public static AccountId New() => throw new NotImplementedException();
+    public static AccountId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

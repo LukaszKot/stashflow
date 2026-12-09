@@ -9,7 +9,8 @@ public sealed record UserId
 
     public Guid Value { get; }
 
-    public static Result<UserId> Create(Guid value) => throw new NotImplementedException();
+    public static Result<UserId> Create(Guid value) =>
+        value == Guid.Empty ? SharedKernelErrors.EmptyUserId : new UserId(value);
 
     public override string ToString() => Value.ToString();
 }
