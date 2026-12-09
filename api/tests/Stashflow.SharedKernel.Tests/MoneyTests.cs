@@ -1,4 +1,4 @@
-using Stashflow.SharedKernel.Domain;
+using Stashflow.SharedKernel.Domain.ValueObjects;
 
 namespace Stashflow.SharedKernel.Tests;
 

@@ -2,7 +2,7 @@ using System.Globalization;
 
 using Stashflow.SharedKernel.Results;
 
-namespace Stashflow.SharedKernel.Domain;
+namespace Stashflow.SharedKernel.Domain.ValueObjects;
 
 // One month of money, labelled with the month the income belongs to (spec §3).
 public sealed record CycleLabel : IComparable<CycleLabel>

@@ -1,4 +1,4 @@
-namespace Stashflow.SharedKernel.Domain;
+namespace Stashflow.SharedKernel.Domain.ValueObjects;
 
 // Arithmetic and comparisons need the same currency on both sides; mixing
 // currencies is a bug, so it throws. Nothing rounds here (spec §7.3).

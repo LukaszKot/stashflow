@@ -1,6 +1,6 @@
 using Stashflow.SharedKernel.Results;
 
-namespace Stashflow.SharedKernel.Domain;
+namespace Stashflow.SharedKernel.Domain.ValueObjects;
 
 public sealed record AccountId
 {

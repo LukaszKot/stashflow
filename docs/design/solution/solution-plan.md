@@ -48,6 +48,7 @@ stashflow/
 ```
 
 **Conventions**:
+- **Domain folders**: value objects go in `Domain/ValueObjects/`, entities and aggregates in `Domain/Entities/`, with namespaces matching the folders. This applies to SharedKernel and to every module's Domain project.
 - **Requests**: one handler per command or query (`<Verb><Noun>Handler`) in Application, called from the module's endpoint group.
 - **Domain events**: raised by aggregates and dispatched in-process, inside the module's transaction, to handlers in the **same module** (the stage-3 policies).
 - **Cross-module effects** are **integration messages** (§4.2): a command or event written to the module's **outbox** in the same transaction, then sent by the dispatcher to Service Bus and processed by the receiver with **inbox** deduplication (ADR-0004). **Cross-module reads** are synchronous `Contracts` queries. A transaction never spans two modules' schemas.
