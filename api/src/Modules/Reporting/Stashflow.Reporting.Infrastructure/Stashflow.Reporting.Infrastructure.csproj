@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Stashflow.Reporting.Application/Stashflow.Reporting.Application.csproj" />
+  </ItemGroup>
+
+</Project>

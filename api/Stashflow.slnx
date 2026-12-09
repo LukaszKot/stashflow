@@ -1,0 +1,55 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Stashflow.SharedKernel/Stashflow.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/Stashflow.Api/Stashflow.Api.csproj" />
+    <Project Path="src/Hosts/Stashflow.Migrations/Stashflow.Migrations.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Access/">
+    <Project Path="src/Modules/Access/Stashflow.Access.Application/Stashflow.Access.Application.csproj" />
+    <Project Path="src/Modules/Access/Stashflow.Access.Contracts/Stashflow.Access.Contracts.csproj" />
+    <Project Path="src/Modules/Access/Stashflow.Access.Domain/Stashflow.Access.Domain.csproj" />
+    <Project Path="src/Modules/Access/Stashflow.Access.Infrastructure/Stashflow.Access.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Budgeting/">
+    <Project Path="src/Modules/Budgeting/Stashflow.Budgeting.Application/Stashflow.Budgeting.Application.csproj" />
+    <Project Path="src/Modules/Budgeting/Stashflow.Budgeting.Contracts/Stashflow.Budgeting.Contracts.csproj" />
+    <Project Path="src/Modules/Budgeting/Stashflow.Budgeting.Domain/Stashflow.Budgeting.Domain.csproj" />
+    <Project Path="src/Modules/Budgeting/Stashflow.Budgeting.Infrastructure/Stashflow.Budgeting.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Forecasting/">
+    <Project Path="src/Modules/Forecasting/Stashflow.Forecasting.Application/Stashflow.Forecasting.Application.csproj" />
+    <Project Path="src/Modules/Forecasting/Stashflow.Forecasting.Contracts/Stashflow.Forecasting.Contracts.csproj" />
+    <Project Path="src/Modules/Forecasting/Stashflow.Forecasting.Domain/Stashflow.Forecasting.Domain.csproj" />
+    <Project Path="src/Modules/Forecasting/Stashflow.Forecasting.Infrastructure/Stashflow.Forecasting.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Integrations/">
+    <Project Path="src/Modules/Integrations/Stashflow.Integrations.Application/Stashflow.Integrations.Application.csproj" />
+    <Project Path="src/Modules/Integrations/Stashflow.Integrations.Contracts/Stashflow.Integrations.Contracts.csproj" />
+    <Project Path="src/Modules/Integrations/Stashflow.Integrations.Domain/Stashflow.Integrations.Domain.csproj" />
+    <Project Path="src/Modules/Integrations/Stashflow.Integrations.Infrastructure/Stashflow.Integrations.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Investments/">
+    <Project Path="src/Modules/Investments/Stashflow.Investments.Application/Stashflow.Investments.Application.csproj" />
+    <Project Path="src/Modules/Investments/Stashflow.Investments.Contracts/Stashflow.Investments.Contracts.csproj" />
+    <Project Path="src/Modules/Investments/Stashflow.Investments.Domain/Stashflow.Investments.Domain.csproj" />
+    <Project Path="src/Modules/Investments/Stashflow.Investments.Infrastructure/Stashflow.Investments.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Ledger/">
+    <Project Path="src/Modules/Ledger/Stashflow.Ledger.Application/Stashflow.Ledger.Application.csproj" />
+    <Project Path="src/Modules/Ledger/Stashflow.Ledger.Contracts/Stashflow.Ledger.Contracts.csproj" />
+    <Project Path="src/Modules/Ledger/Stashflow.Ledger.Domain/Stashflow.Ledger.Domain.csproj" />
+    <Project Path="src/Modules/Ledger/Stashflow.Ledger.Infrastructure/Stashflow.Ledger.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Reporting/">
+    <Project Path="src/Modules/Reporting/Stashflow.Reporting.Application/Stashflow.Reporting.Application.csproj" />
+    <Project Path="src/Modules/Reporting/Stashflow.Reporting.Infrastructure/Stashflow.Reporting.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Stashflow.Architecture.Tests/Stashflow.Architecture.Tests.csproj" />
+    <Project Path="tests/Stashflow.SharedKernel.Tests/Stashflow.SharedKernel.Tests.csproj" />
+  </Folder>
+</Solution>

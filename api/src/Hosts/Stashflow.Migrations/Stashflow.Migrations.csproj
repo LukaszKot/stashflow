@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/Access/Stashflow.Access.Infrastructure/Stashflow.Access.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Integrations/Stashflow.Integrations.Infrastructure/Stashflow.Integrations.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Ledger/Stashflow.Ledger.Infrastructure/Stashflow.Ledger.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Investments/Stashflow.Investments.Infrastructure/Stashflow.Investments.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Budgeting/Stashflow.Budgeting.Infrastructure/Stashflow.Budgeting.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Forecasting/Stashflow.Forecasting.Infrastructure/Stashflow.Forecasting.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

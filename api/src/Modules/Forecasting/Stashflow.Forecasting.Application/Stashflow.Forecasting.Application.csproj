@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Stashflow.Forecasting.Domain/Stashflow.Forecasting.Domain.csproj" />
+    <ProjectReference Include="../Stashflow.Forecasting.Contracts/Stashflow.Forecasting.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
