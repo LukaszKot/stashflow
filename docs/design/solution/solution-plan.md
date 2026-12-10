@@ -84,7 +84,7 @@ Ids are `Guid` v7. Money is `decimal(19,4)` + `char(3)` currency. Every tenant-o
 | | Cycle → `cycles` | `reconciliation_lines`, `reattributions` | Unique (OwnerUserId, Label). A filtered unique index allows at most one `Budgeting` per user |
 | | Plan → `plans` | `plan_allocations`, `plan_one_offs`, `plan_overrides`, `plan_choices`, `transfer_instructions` | One per cycle. Read-only after approval. Execution status: Approved → Executing → Executed, or ExecutionFailed (process manager, §4.3) |
 | | SubscriptionUsage → `subscription_usage` | — | Introduced in §2.1 |
-| every sending module | — | `outbox_messages` | MessageId, Type, SchemaVersion, Payload (JSON), CorrelationId, Destinations, OccurredAt, DispatchedAt per destination, Attempts |
+| every sending module | — | `outbox_messages`, `outbox_message_destinations` | Message: MessageId, Type, SchemaVersion, Payload (JSON), CorrelationId, CausationId, OwnerUserId, OccurredAt. Destination (one row per queue): Queue, DispatchedAt, Attempts |
 | every receiving module | — | `inbox_messages` | MessageId (PK), Type, ProcessedAt. Written in the same transaction as the handler's effects |
 | Forecasting (`forecasting`) | Scenario → `scenarios` | assumptions as JSON | |
 | | PlannedExpense → `planned_expenses` | — | |

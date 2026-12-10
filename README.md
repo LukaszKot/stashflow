@@ -12,7 +12,7 @@ Stashflow models personal (and sole-trader) money as a graph of accounts, envelo
 
 ## Build and test
 
-The API is a .NET 11 modular monolith in [`api/`](api) (layout in [ADR-0003](docs/adr/0003-modular-monolith-per-bounded-context.md)).
+The API is a .NET 11 modular monolith in [`api/`](api) (layout in [ADR-0003](docs/adr/0003-modular-monolith-per-bounded-context.md)). The tests need Docker: they start SQL Server and the Azure Service Bus emulator with Testcontainers.
 
 ```sh
 cd api

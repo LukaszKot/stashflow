@@ -86,6 +86,8 @@ Each scenario becomes a failing test before its story is implemented (stage 7). 
 
 ## Messaging (ADR-0004)
 
+PA-412 tests these against a test-only module in `Stashflow.Messaging.Tests`, because the messages they name (MSG-03, MSG-04, MSG-06) don't exist yet. T-MSG-01, 02, 03 and 05 are asserted again with the real messages in the stories that add them (e.g. T-BUD-22).
+
 | ID | Covers | Given | When | Then | Level |
 |---|---|---|---|---|---|
 | T-MSG-01 | outbox atomicity | approving a plan, while the database fails on commit | BUD-11 | neither the plan change nor the MSG-03 outbox row persists | I |
