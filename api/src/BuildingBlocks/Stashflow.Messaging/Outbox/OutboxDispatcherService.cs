@@ -12,6 +12,23 @@ public sealed partial class OutboxDispatcherService<TContext>(
     ILogger<OutboxDispatcherService<TContext>> logger) : BackgroundService
     where TContext : DbContext
 {
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        throw new NotImplementedException();
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await dispatcher.DispatchPendingAsync(stoppingToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                LogDispatchFailed(exception, typeof(TContext).Name);
+            }
+
+            await signal.WaitAsync(options.Value.SweepInterval, stoppingToken);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Dispatching the {Context} outbox failed.")]
+    private partial void LogDispatchFailed(Exception exception, string context);
 }

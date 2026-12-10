@@ -12,7 +12,7 @@ public class ModuleBoundaryTests
             ? ["Stashflow.Reporting.Application", "Stashflow.Reporting.Infrastructure"]
             : ModuleRules.Layers.Select(layer => $"Stashflow.{module}.{layer}"));
 
-        string[] expected = [ModuleRules.SharedKernel, "Stashflow.Messaging", .. hosts, .. modules];
+        string[] expected = [ModuleRules.SharedKernel, ModuleRules.Messaging, .. hosts, .. modules];
 
         Assert.Equal(expected.Order(), Graph.Projects.Order());
     }

@@ -18,9 +18,18 @@ public sealed record MessageEnvelope(
 
     public static MessageEnvelope For<TMessage>(TMessage message, MessageContext context, DateTimeOffset occurredAt)
         where TMessage : IIntegrationMessage =>
-        throw new NotImplementedException();
+        new(
+            Guid.CreateVersion7(occurredAt),
+            TMessage.MessageType,
+            TMessage.SchemaVersion,
+            context.CorrelationId,
+            context.CausationId,
+            context.OwnerUserId,
+            occurredAt,
+            JsonSerializer.Serialize(message, SerializerOptions));
 
     public TMessage Deserialize<TMessage>()
         where TMessage : IIntegrationMessage =>
-        throw new NotImplementedException();
+        JsonSerializer.Deserialize<TMessage>(Payload, SerializerOptions)
+            ?? throw new InvalidOperationException($"Message {MessageId} has an empty payload.");
 }

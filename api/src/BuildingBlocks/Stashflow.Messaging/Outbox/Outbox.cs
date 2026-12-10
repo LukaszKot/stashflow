@@ -9,6 +9,10 @@ public sealed class Outbox<TContext>(TContext context, MessageRouting routing, T
     where TContext : DbContext
 {
     public MessageEnvelope Add<TMessage>(TMessage message, MessageContext messageContext)
-        where TMessage : IIntegrationMessage =>
-        throw new NotImplementedException();
+        where TMessage : IIntegrationMessage
+    {
+        var envelope = MessageEnvelope.For(message, messageContext, timeProvider.GetUtcNow());
+        context.Set<OutboxMessage>().Add(new OutboxMessage(envelope, routing.QueuesFor(TMessage.MessageType)));
+        return envelope;
+    }
 }
