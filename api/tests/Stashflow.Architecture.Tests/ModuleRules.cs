@@ -4,6 +4,8 @@ public static class ModuleRules
 {
     public const string SharedKernel = "Stashflow.SharedKernel";
 
+    public const string Messaging = "Stashflow.Messaging";
+
     public static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Contracts"];
 
     public static readonly IReadOnlyDictionary<string, string[]> AllowedUpstreams = new Dictionary<string, string[]>
@@ -27,6 +29,11 @@ public static class ModuleRules
         if (reference.From == SharedKernel)
         {
             return "SharedKernel depends on no module.";
+        }
+
+        if (reference.From == Messaging)
+        {
+            return reference.To == SharedKernel ? null : "Messaging depends only on SharedKernel.";
         }
 
         if (ModuleProject.Parse(reference.From) is not { } from || reference.To == SharedKernel)

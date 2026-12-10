@@ -36,7 +36,7 @@ The owner decided that modules communicate through the **outbox pattern and a me
 
 ### Queues and inbox (receiver side)
 
-- There's **one queue per receiving module**: `sbq-ledger`, `sbq-budgeting`, `sbq-forecasting`. Modules with nothing to receive get no queue.
+- There's **one queue per receiving module**: `sbq-access`, `sbq-ledger`, `sbq-budgeting`, `sbq-forecasting`. Modules with nothing to receive get no queue.
 - Each receiver processes with peek-lock. Its handler records the `MessageId` in its own `inbox_messages` table **in the same transaction** as its effects, so a redelivered message is acknowledged without being applied twice. That's effectively-once processing without broker-side duplicate detection.
 - Delivery attempts are capped at **10**, after which the message goes to the queue's dead-letter queue. A dead-letter count > 0 raises an alert.
 - **No ordering is assumed.** Handlers are idempotent and check state, and multi-step flows are driven by a **process manager** that waits for the confirming event.
@@ -44,7 +44,7 @@ The owner decided that modules communicate through the **outbox pattern and a me
 ### Waking up
 
 - The API scales to zero (ADR-0001). Messages are only produced during requests, so the dispatcher runs while the app is awake.
-- To also wake the app for messages left in a queue (e.g. after a failure), the container app gets a **KEDA `azure-servicebus` scale rule** on the three queues. Whether that rule can authenticate with the managed identity, rather than a connection string, is to be verified in the infra ticket.
+- To also wake the app for messages left in a queue (e.g. after a failure), the container app gets a **KEDA `azure-servicebus` scale rule** on the four queues. Whether that rule can authenticate with the managed identity, rather than a connection string, is to be verified in the infra ticket.
 
 ### Building block
 
