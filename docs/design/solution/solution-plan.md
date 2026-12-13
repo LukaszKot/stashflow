@@ -84,7 +84,7 @@ Ids are `Guid` v7. Money is `decimal(19,4)` + `char(3)` currency. Every tenant-o
 | | Cycle → `cycles` | `reconciliation_lines`, `reattributions` | Unique (OwnerUserId, Label). A filtered unique index allows at most one `Budgeting` per user |
 | | Plan → `plans` | `plan_allocations`, `plan_one_offs`, `plan_overrides`, `plan_choices`, `transfer_instructions` | One per cycle. Read-only after approval. Execution status: Approved → Executing → Executed, or ExecutionFailed (process manager, §4.3) |
 | | SubscriptionUsage → `subscription_usage` | — | Introduced in §2.1 |
-| every sending module | — | `outbox_messages`, `outbox_message_destinations` | Message: MessageId, Type, SchemaVersion, Payload (JSON), CorrelationId, CausationId, OwnerUserId, OccurredAt. Destination (one row per queue): Queue, DispatchedAt, Attempts |
+| every sending module | — | `outbox_messages`, `outbox_message_destinations` | Message: MessageId, Type, SchemaVersion, Payload (JSON), CorrelationId, CausationId, OwnerUserId, OccurredAt, PublishAt. Destination (one row per queue): Queue, DispatchedAt, Attempts |
 | every receiving module | — | `inbox_messages` | MessageId (PK), Type, ProcessedAt. Written in the same transaction as the handler's effects |
 | Forecasting (`forecasting`) | Scenario → `scenarios` | assumptions as JSON | |
 | | PlannedExpense → `planned_expenses` | — | |
@@ -283,7 +283,7 @@ Plus **FC-M1**: handle `UserRegistered` (MSG-06) → seed the three default scen
 | Storage account + container | `ststashflow<suffix>` / `dataprotection` | phase 1 | ASP.NET Data Protection keys (platform ADR-0004). LRS, cool tier not needed |
 | Application Insights | `appi-stashflow` | phase 1 | Workspace-based on platform's shared Log Analytics. Sampling on, 30-day retention |
 | Static Web App | `stapp-stashflow` | phase 1 | Free plan |
-| Service Bus namespace (**Basic**) | `sb-stashflow-<suffix>` | phase 1 | Queues `sbq-access`, `sbq-ledger`, `sbq-budgeting`, `sbq-forecasting` (max delivery 10, dead-lettering on). Local auth disabled; RBAC only: the API identity gets *Azure Service Bus Data Sender* + *Data Receiver* on the namespace (ADR-0004) |
+| Service Bus namespace (**Basic**) | `sb-stashflow-<suffix>` | phase 1 | Queues `sbq-access`, `sbq-ledger`, `sbq-budgeting`, `sbq-forecasting` (max delivery 10, dead-lettering on, default TTL longer than the furthest scheduled `PublishAt`). Local auth disabled; RBAC only: the API identity gets *Azure Service Bus Data Sender* + *Data Receiver* on the namespace (ADR-0004) |
 | Container app scale rule | KEDA `azure-servicebus` on the 4 queues | phase 1 | Wakes the API when messages are waiting. Managed-identity auth for the rule is to be verified; fallback is a listen-only SAS rule stored as a Container Apps secret |
 | App registrations (azuread, External ID tenant) | `Stashflow API` (exposes `access_as_user`), `Stashflow Web` (SPA redirect URIs), `Stashflow iOS` (public client) | phase 1 | Same approach as Tempo: registered from this repo against the shared tenant |
 | Key Vault | `kv-stashflow-<suffix>` | **phase 5** (first integration) | RBAC mode. The API identity gets *Key Vault Secrets User* |

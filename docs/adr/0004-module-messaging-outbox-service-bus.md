@@ -33,6 +33,10 @@ The owner decided that modules communicate through the **outbox pattern and a me
   - right after the transaction commits, as a fast path;
   - plus a periodic sweep while the app is awake.
 - Basic has no topics, so the dispatcher **routes** each message type to the queues of its receiving modules (a routing table in code) and records delivery per destination.
+- **Scheduled delivery**: a message can be written with a future `PublishAt` (e.g. a reminder notification). It defaults to `OccurredAt`.
+  - The dispatcher sends it right away as a Service Bus **scheduled message** (`ScheduledEnqueueTime`, available on Basic). The broker holds it and puts it on the queue when it's due.
+  - The broker holds the delay rather than the outbox, because the app may be scaled to zero at that time. The KEDA rule wakes it when the message appears.
+  - Scheduled messages aren't cancelled. Their handlers check state and skip a message that's no longer relevant.
 
 ### Queues and inbox (receiver side)
 
@@ -84,4 +88,5 @@ The owner decided that modules communicate through the **outbox pattern and a me
 ### Risks
 - **Lost messages**: prevented by the outbox (written atomically) and the sweep. Dead-lettered messages raise an alert, and there's a runbook to resubmit them after fixing the cause.
 - **Poison messages from schema changes**: each message carries `SchemaVersion`, and receivers accept the current and previous versions during a rollout.
+- **Scheduled messages expiring**: a message that is scheduled further out than the queue's default time-to-live expires before it's delivered. Each queue's TTL is set longer than the furthest `PublishAt` we use.
 - **KEDA identity auth not supported**: fall back to a listen-only SAS connection string, stored as a Container Apps secret.
