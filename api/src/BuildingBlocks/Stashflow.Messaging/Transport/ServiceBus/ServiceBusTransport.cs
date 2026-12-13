@@ -13,6 +13,7 @@ public sealed partial class ServiceBusTransport(ServiceBusClient client, ILogger
     private const string CausationIdProperty = "CausationId";
     private const string OwnerUserIdProperty = "OwnerUserId";
     private const string OccurredAtProperty = "OccurredAt";
+    private const string PublishAtProperty = "PublishAt";
 
     private readonly ConcurrentDictionary<string, ServiceBusSender> _senders = new();
 
@@ -69,6 +70,7 @@ public sealed partial class ServiceBusTransport(ServiceBusClient client, ILogger
         message.ApplicationProperties[SchemaVersionProperty] = envelope.SchemaVersion;
         message.ApplicationProperties[OwnerUserIdProperty] = envelope.OwnerUserId;
         message.ApplicationProperties[OccurredAtProperty] = envelope.OccurredAt;
+        message.ApplicationProperties[PublishAtProperty] = envelope.PublishAt;
         if (envelope.CausationId is { } causationId)
         {
             message.ApplicationProperties[CausationIdProperty] = causationId;
@@ -86,6 +88,7 @@ public sealed partial class ServiceBusTransport(ServiceBusClient client, ILogger
             message.ApplicationProperties.TryGetValue(CausationIdProperty, out var causationId) ? (Guid)causationId : null,
             (Guid)message.ApplicationProperties[OwnerUserIdProperty],
             (DateTimeOffset)message.ApplicationProperties[OccurredAtProperty],
+            (DateTimeOffset)message.ApplicationProperties[PublishAtProperty],
             message.Body.ToString());
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The Service Bus processor for {Queue} reported an error from {ErrorSource}.")]

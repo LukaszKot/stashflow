@@ -19,6 +19,7 @@ public sealed class OutboxMessage
         CausationId = envelope.CausationId;
         OwnerUserId = envelope.OwnerUserId;
         OccurredAt = envelope.OccurredAt;
+        PublishAt = envelope.PublishAt;
         Payload = envelope.Payload;
         _destinations.AddRange(queues.Select(queue => new OutboxDestination(queue)));
     }
@@ -37,10 +38,12 @@ public sealed class OutboxMessage
 
     public DateTimeOffset OccurredAt { get; private set; }
 
+    public DateTimeOffset PublishAt { get; private set; }
+
     public string Payload { get; private set; }
 
     public IReadOnlyCollection<OutboxDestination> Destinations => _destinations;
 
     internal MessageEnvelope ToEnvelope() =>
-        new(MessageId, Type, SchemaVersion, CorrelationId, CausationId, OwnerUserId, OccurredAt, Payload);
+        new(MessageId, Type, SchemaVersion, CorrelationId, CausationId, OwnerUserId, OccurredAt, PublishAt, Payload);
 }

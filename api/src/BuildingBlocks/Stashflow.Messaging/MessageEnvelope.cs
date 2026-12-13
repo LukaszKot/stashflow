@@ -12,11 +12,16 @@ public sealed record MessageEnvelope(
     Guid? CausationId,
     Guid OwnerUserId,
     DateTimeOffset OccurredAt,
+    DateTimeOffset PublishAt,
     string Payload)
 {
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
-    public static MessageEnvelope For<TMessage>(TMessage message, MessageContext context, DateTimeOffset occurredAt)
+    public static MessageEnvelope For<TMessage>(
+        TMessage message,
+        MessageContext context,
+        DateTimeOffset occurredAt,
+        DateTimeOffset? publishAt = null)
         where TMessage : IIntegrationMessage =>
         new(
             Guid.CreateVersion7(occurredAt),
@@ -26,6 +31,7 @@ public sealed record MessageEnvelope(
             context.CausationId,
             context.OwnerUserId,
             occurredAt,
+            publishAt ?? occurredAt,
             JsonSerializer.Serialize(message, SerializerOptions));
 
     public TMessage Deserialize<TMessage>()

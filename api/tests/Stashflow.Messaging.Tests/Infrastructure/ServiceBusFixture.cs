@@ -9,6 +9,7 @@ public sealed class ServiceBusFixture : IAsyncLifetime
     public const string EndToEndQueue = "sbq-e2e";
     public const string EndToEndAcknowledgementQueue = "sbq-e2e-acks";
     public const string DeadLetterQueue = "sbq-deadletter";
+    public const string ScheduledQueue = "sbq-scheduled";
 
     private readonly ServiceBusContainer _container =
         new ServiceBusBuilder("mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1")
