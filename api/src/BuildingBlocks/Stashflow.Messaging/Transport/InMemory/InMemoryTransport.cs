@@ -2,13 +2,29 @@ using System.Collections.Concurrent;
 
 namespace Stashflow.Messaging.Transport.InMemory;
 
-public sealed class InMemoryTransport : IMessageTransport, IDisposable
+public sealed class InMemoryTransport(TimeProvider timeProvider) : IMessageTransport, IDisposable
 {
     private readonly ConcurrentDictionary<string, InMemoryQueue> _queues = new();
+    private readonly ConcurrentBag<ITimer> _scheduled = [];
 
     public Task SendAsync(string queue, MessageEnvelope envelope, CancellationToken cancellationToken)
     {
-        Queue(queue).Enqueue(new InMemoryDelivery(envelope, 1));
+        var inMemoryQueue = Queue(queue);
+        var delivery = new InMemoryDelivery(envelope, 1);
+        var delay = envelope.PublishAt - timeProvider.GetUtcNow();
+        if (delay > TimeSpan.Zero)
+        {
+            _scheduled.Add(timeProvider.CreateTimer(
+                _ => inMemoryQueue.Enqueue(delivery),
+                null,
+                delay,
+                Timeout.InfiniteTimeSpan));
+        }
+        else
+        {
+            inMemoryQueue.Enqueue(delivery);
+        }
+
         return Task.CompletedTask;
     }
 
@@ -43,6 +59,11 @@ public sealed class InMemoryTransport : IMessageTransport, IDisposable
 
     public void Dispose()
     {
+        foreach (var timer in _scheduled)
+        {
+            timer.Dispose();
+        }
+
         foreach (var queue in _queues.Values)
         {
             queue.Dispose();

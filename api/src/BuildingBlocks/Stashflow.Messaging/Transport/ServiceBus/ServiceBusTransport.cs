@@ -6,8 +6,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Stashflow.Messaging.Transport.ServiceBus;
 
-public sealed partial class ServiceBusTransport(ServiceBusClient client, ILogger<ServiceBusTransport> logger)
-    : IMessageTransport, IAsyncDisposable
+public sealed partial class ServiceBusTransport(
+    ServiceBusClient client,
+    TimeProvider timeProvider,
+    ILogger<ServiceBusTransport> logger) : IMessageTransport, IAsyncDisposable
 {
     private const string SchemaVersionProperty = "SchemaVersion";
     private const string CausationIdProperty = "CausationId";
@@ -19,6 +21,32 @@ public sealed partial class ServiceBusTransport(ServiceBusClient client, ILogger
 
     public Task SendAsync(string queue, MessageEnvelope envelope, CancellationToken cancellationToken) =>
         _senders.GetOrAdd(queue, client.CreateSender).SendMessageAsync(ToServiceBusMessage(envelope), cancellationToken);
+
+    private ServiceBusMessage ToServiceBusMessage(MessageEnvelope envelope)
+    {
+        var message = new ServiceBusMessage(BinaryData.FromString(envelope.Payload))
+        {
+            MessageId = envelope.MessageId.ToString(),
+            Subject = envelope.Type,
+            CorrelationId = envelope.CorrelationId.ToString(),
+            ContentType = "application/json",
+        };
+        message.ApplicationProperties[SchemaVersionProperty] = envelope.SchemaVersion;
+        message.ApplicationProperties[OwnerUserIdProperty] = envelope.OwnerUserId;
+        message.ApplicationProperties[OccurredAtProperty] = envelope.OccurredAt;
+        message.ApplicationProperties[PublishAtProperty] = envelope.PublishAt;
+        if (envelope.CausationId is { } causationId)
+        {
+            message.ApplicationProperties[CausationIdProperty] = causationId;
+        }
+
+        if (envelope.PublishAt > timeProvider.GetUtcNow())
+        {
+            message.ScheduledEnqueueTime = envelope.PublishAt;
+        }
+
+        return message;
+    }
 
     public async Task ProcessAsync(
         string queue,
@@ -56,27 +84,6 @@ public sealed partial class ServiceBusTransport(ServiceBusClient client, ILogger
         {
             await sender.DisposeAsync();
         }
-    }
-
-    private static ServiceBusMessage ToServiceBusMessage(MessageEnvelope envelope)
-    {
-        var message = new ServiceBusMessage(BinaryData.FromString(envelope.Payload))
-        {
-            MessageId = envelope.MessageId.ToString(),
-            Subject = envelope.Type,
-            CorrelationId = envelope.CorrelationId.ToString(),
-            ContentType = "application/json",
-        };
-        message.ApplicationProperties[SchemaVersionProperty] = envelope.SchemaVersion;
-        message.ApplicationProperties[OwnerUserIdProperty] = envelope.OwnerUserId;
-        message.ApplicationProperties[OccurredAtProperty] = envelope.OccurredAt;
-        message.ApplicationProperties[PublishAtProperty] = envelope.PublishAt;
-        if (envelope.CausationId is { } causationId)
-        {
-            message.ApplicationProperties[CausationIdProperty] = causationId;
-        }
-
-        return message;
     }
 
     private static MessageEnvelope ToEnvelope(ServiceBusReceivedMessage message) =>
