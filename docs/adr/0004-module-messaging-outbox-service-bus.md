@@ -21,7 +21,7 @@ The owner decided that modules communicate through the **outbox pattern and a me
 
 ### Messages
 
-- **Two kinds**, both JSON with an envelope: `MessageId` (UUIDv7), `Type`, `SchemaVersion`, `CorrelationId`, `CausationId`, `OwnerUserId`, `OccurredAt`.
+- **Two kinds**, both JSON with an envelope: `MessageId` (UUIDv7), `Type`, `SchemaVersion`, `CorrelationId`, `CausationId`, `OwnerUserId`, `OccurredAt`, `PublishAt`.
   - **Integration commands**, which ask a module to do something. They're defined in the **receiver's** `Contracts`. Example: `Ledger.Contracts.ExecuteApprovedPlan`.
   - **Integration events**, which say that something happened. They're defined in the **publisher's** `Contracts`. Example: `Ledger.Contracts.ApprovedPlanExecuted`.
 - Either way, the message type lives in the **upstream** module's `Contracts`, so the dependency directions of the context map are unchanged.
@@ -33,10 +33,14 @@ The owner decided that modules communicate through the **outbox pattern and a me
   - right after the transaction commits, as a fast path;
   - plus a periodic sweep while the app is awake.
 - Basic has no topics, so the dispatcher **routes** each message type to the queues of its receiving modules (a routing table in code) and records delivery per destination.
+- **Scheduled delivery**: a message can be written with a future `PublishAt` (e.g. a reminder notification). It defaults to `OccurredAt`.
+  - The dispatcher sends it right away as a Service Bus **scheduled message** (`ScheduledEnqueueTime`, available on Basic). The broker holds it and puts it on the queue when it's due.
+  - The broker holds the delay rather than the outbox, because the app may be scaled to zero at that time. The KEDA rule wakes it when the message appears.
+  - Scheduled messages aren't cancelled. Their handlers check state and skip a message that's no longer relevant.
 
 ### Queues and inbox (receiver side)
 
-- There's **one queue per receiving module**: `sbq-ledger`, `sbq-budgeting`, `sbq-forecasting`. Modules with nothing to receive get no queue.
+- There's **one queue per receiving module**: `sbq-access`, `sbq-ledger`, `sbq-budgeting`, `sbq-forecasting`. Modules with nothing to receive get no queue.
 - Each receiver processes with peek-lock. Its handler records the `MessageId` in its own `inbox_messages` table **in the same transaction** as its effects, so a redelivered message is acknowledged without being applied twice. That's effectively-once processing without broker-side duplicate detection.
 - Delivery attempts are capped at **10**, after which the message goes to the queue's dead-letter queue. A dead-letter count > 0 raises an alert.
 - **No ordering is assumed.** Handlers are idempotent and check state, and multi-step flows are driven by a **process manager** that waits for the confirming event.
@@ -44,7 +48,7 @@ The owner decided that modules communicate through the **outbox pattern and a me
 ### Waking up
 
 - The API scales to zero (ADR-0001). Messages are only produced during requests, so the dispatcher runs while the app is awake.
-- To also wake the app for messages left in a queue (e.g. after a failure), the container app gets a **KEDA `azure-servicebus` scale rule** on the three queues. Whether that rule can authenticate with the managed identity, rather than a connection string, is to be verified in the infra ticket.
+- To also wake the app for messages left in a queue (e.g. after a failure), the container app gets a **KEDA `azure-servicebus` scale rule** on the four queues. Whether that rule can authenticate with the managed identity, rather than a connection string, is to be verified in the infra ticket.
 
 ### Building block
 
@@ -84,4 +88,5 @@ The owner decided that modules communicate through the **outbox pattern and a me
 ### Risks
 - **Lost messages**: prevented by the outbox (written atomically) and the sweep. Dead-lettered messages raise an alert, and there's a runbook to resubmit them after fixing the cause.
 - **Poison messages from schema changes**: each message carries `SchemaVersion`, and receivers accept the current and previous versions during a rollout.
+- **Scheduled messages expiring**: a message that is scheduled further out than the queue's default time-to-live expires before it's delivered. Each queue's TTL is set longer than the furthest `PublishAt` we use.
 - **KEDA identity auth not supported**: fall back to a listen-only SAS connection string, stored as a Container Apps secret.

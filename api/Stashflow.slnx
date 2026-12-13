@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Stashflow.Messaging/Stashflow.Messaging.csproj" />
     <Project Path="src/BuildingBlocks/Stashflow.SharedKernel/Stashflow.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Hosts/">
@@ -50,6 +51,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Stashflow.Architecture.Tests/Stashflow.Architecture.Tests.csproj" />
+    <Project Path="tests/Stashflow.Messaging.Tests/Stashflow.Messaging.Tests.csproj" />
     <Project Path="tests/Stashflow.SharedKernel.Tests/Stashflow.SharedKernel.Tests.csproj" />
   </Folder>
 </Solution>

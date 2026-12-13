@@ -86,6 +86,8 @@ Each scenario becomes a failing test before its story is implemented (stage 7). 
 
 ## Messaging (ADR-0004)
 
+PA-412 tests these against a test-only module in `Stashflow.Messaging.Tests`, because the messages they name (MSG-03, MSG-04, MSG-06) don't exist yet. T-MSG-01, 02, 03 and 05 are asserted again with the real messages in the stories that add them (e.g. T-BUD-22).
+
 | ID | Covers | Given | When | Then | Level |
 |---|---|---|---|---|---|
 | T-MSG-01 | outbox atomicity | approving a plan, while the database fails on commit | BUD-11 | neither the plan change nor the MSG-03 outbox row persists | I |
@@ -94,6 +96,7 @@ Each scenario becomes a failing test before its story is implemented (stage 7). 
 | T-MSG-04 | dead-lettering | a handler throws on every attempt | the message is delivered 10 times | it's in the dead-letter queue (emulator), and the dead-letter metric > 0 | I (emulator) |
 | T-MSG-05 | dispatcher fan-out | `UserRegistered` is in Access's outbox | the dispatcher runs | it's sent to `sbq-ledger` and `sbq-forecasting`, and both destinations are marked dispatched | I |
 | T-MSG-06 | sweep | the fast path failed after commit | the sweep runs | the pending messages are dispatched | I |
+| T-MSG-07 | scheduled delivery | a message with `PublishAt` 3 days ahead is in the outbox | the dispatcher runs, and time passes | it's dispatched (marked) at once but reaches the queue only when due; the emulator variant isn't processed before `PublishAt` | I, I (emulator) |
 
 ## End to end
 

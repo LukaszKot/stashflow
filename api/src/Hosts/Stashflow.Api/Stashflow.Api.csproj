@@ -5,6 +5,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/Stashflow.Messaging/Stashflow.Messaging.csproj" />
     <ProjectReference Include="../../Modules/Access/Stashflow.Access.Infrastructure/Stashflow.Access.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Integrations/Stashflow.Integrations.Infrastructure/Stashflow.Integrations.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Ledger/Stashflow.Ledger.Infrastructure/Stashflow.Ledger.Infrastructure.csproj" />
