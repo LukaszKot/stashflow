@@ -21,7 +21,7 @@ The owner decided that modules communicate through the **outbox pattern and a me
 
 ### Messages
 
-- **Two kinds**, both JSON with an envelope: `MessageId` (UUIDv7), `Type`, `SchemaVersion`, `CorrelationId`, `CausationId`, `OwnerUserId`, `OccurredAt`.
+- **Two kinds**, both JSON with an envelope: `MessageId` (UUIDv7), `Type`, `SchemaVersion`, `CorrelationId`, `CausationId`, `OwnerUserId`, `OccurredAt`, `PublishAt`.
   - **Integration commands**, which ask a module to do something. They're defined in the **receiver's** `Contracts`. Example: `Ledger.Contracts.ExecuteApprovedPlan`.
   - **Integration events**, which say that something happened. They're defined in the **publisher's** `Contracts`. Example: `Ledger.Contracts.ApprovedPlanExecuted`.
 - Either way, the message type lives in the **upstream** module's `Contracts`, so the dependency directions of the context map are unchanged.
