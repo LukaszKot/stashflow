@@ -592,7 +592,7 @@ It's the same pattern as Tempo and Meal Math. There are **no scheduled jobs in v
 | Component | Tech | Notes |
 |---|---|---|
 | `stashflow-api` | .NET 11, ASP.NET Core, EF Core, Azure SQL | Container app, `minReplicas = 0`, image from GHCR. REST only. JWT bearer only. CORS allows only the Static Web App's origin. Data Protection keys persisted to Blob Storage as platform ADR-0004 requires. Connects to SQL with its managed identity. |
-| `stashflow-migrations` | Same image, migration entrypoint | Container Apps Job, started by CI before each rollout. Migrations run inside Azure, as ADR-0005 requires. |
+| `stashflow-migrations` | .NET 11 console host, own image from GHCR | Container Apps Job, started by CI before each rollout. Migrations run inside Azure, as ADR-0005 requires. |
 | Web | React + TypeScript (Vite), MSAL.js, TanStack Query, **Apache ECharts** (Sankey, stacked area, fan) | Static Web Apps Free. The rule editor is a typed form per rule type. Budgeting is a stepper: reconcile, then the draft plan per account, then approve. |
 | iOS | Swift / SwiftUI, MSAL for iOS, Swift Charts (balances only) | Three features (F19). URLSession client generated from or checked against OpenAPI. |
 | Database | Azure SQL free-tier serverless on the shared server | Auto-pauses after inactivity. The first request after a pause has a resume delay. |
