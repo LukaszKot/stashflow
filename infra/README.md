@@ -88,7 +88,7 @@ A message is dead-lettered after 10 failed deliveries, or when it expires. To ha
 
 ## Monitoring
 
-`monitoring.tf` creates `appi-stashflow` on the shared Log Analytics workspace. The API doesn't send telemetry to it yet. The provider setting `disable_generated_rule` stops Azure from adding its own alert rule outside Terraform.
+`monitoring.tf` creates `appi-stashflow` on the shared Log Analytics workspace. The API doesn't send telemetry to it yet. Azure adds its own alert rule, `Failure Anomalies - appi-stashflow`, outside Terraform. Don't try to turn it off with the provider setting `disable_generated_rule`: Azure creates the rule minutes later, so the apply hangs, and then fails because the rule uses an action group in another resource group that CI can't read (PA-413).
 
 The action group `ag-stashflow` emails `ALERT_EMAIL`. Azure may ask you to confirm the address first.
 

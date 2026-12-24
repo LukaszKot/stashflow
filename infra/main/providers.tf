@@ -16,9 +16,5 @@ terraform {
 }
 
 provider "azurerm" {
-  features {
-    application_insights {
-      disable_generated_rule = true
-    }
-  }
+  features {}
 }
