@@ -9,6 +9,12 @@ secrets/
 # Machine-local Claude Code settings
 .claude/settings.local.json
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+
 # ---- Dotnet (github/gitignore) ----
 ## A streamlined .gitignore for modern .NET projects
 ## including temporary files, build results, and
