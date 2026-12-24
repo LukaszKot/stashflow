@@ -21,6 +21,10 @@ dotnet test
 dotnet format --verify-no-changes
 ```
 
+## Infrastructure
+
+Terraform in [`infra/main/`](infra/main), applied only by GitHub Actions. See [infra/README.md](infra/README.md).
+
 ## License
 
 [MIT](LICENSE)

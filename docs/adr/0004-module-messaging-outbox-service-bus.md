@@ -48,7 +48,7 @@ The owner decided that modules communicate through the **outbox pattern and a me
 ### Waking up
 
 - The API scales to zero (ADR-0001). Messages are only produced during requests, so the dispatcher runs while the app is awake.
-- To also wake the app for messages left in a queue (e.g. after a failure), the container app gets a **KEDA `azure-servicebus` scale rule** on the four queues. Whether that rule can authenticate with the managed identity, rather than a connection string, is to be verified in the infra ticket.
+- To also wake the app for messages left in a queue (e.g. after a failure), the container app gets a **KEDA `azure-servicebus` scale rule** on the four queues. The rule authenticates with the API's managed identity, and *Data Receiver* is enough for it (verified in PA-413).
 
 ### Building block
 
@@ -88,5 +88,4 @@ The owner decided that modules communicate through the **outbox pattern and a me
 ### Risks
 - **Lost messages**: prevented by the outbox (written atomically) and the sweep. Dead-lettered messages raise an alert, and there's a runbook to resubmit them after fixing the cause.
 - **Poison messages from schema changes**: each message carries `SchemaVersion`, and receivers accept the current and previous versions during a rollout.
-- **Scheduled messages expiring**: a message that is scheduled further out than the queue's default time-to-live expires before it's delivered. Each queue's TTL is set longer than the furthest `PublishAt` we use.
-- **KEDA identity auth not supported**: fall back to a listen-only SAS connection string, stored as a Container Apps secret.
+- **Messages expiring**: Basic keeps a message for at most 14 days. For a scheduled message that counts from its `PublishAt`, not from sending, so scheduling far ahead is safe. A message that nothing handles for 14 days is dead-lettered, which raises the alert.
