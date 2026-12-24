@@ -86,10 +86,6 @@ A message is dead-lettered after 10 failed deliveries, or when it expires. To ha
 4. Re-send the message from the same tab. Keep its `MessageId`, so the inbox can still skip work that was already done.
 5. Remove your role again.
 
-## Data Protection storage
-
-`data_protection.tf` creates a storage account with a private container, `dataprotection`, for the API's ASP.NET Data Protection keys (platform ADR-0004). `id-stashflow-api` has Storage Blob Data Contributor on that container only. The API doesn't use it yet.
-
 ## Monitoring
 
 `monitoring.tf` creates `appi-stashflow` on the shared Log Analytics workspace. The API doesn't send telemetry to it yet. The provider setting `disable_generated_rule` stops Azure from adding its own alert rule outside Terraform.

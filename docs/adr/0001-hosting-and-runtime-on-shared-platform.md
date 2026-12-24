@@ -28,7 +28,7 @@ All of it is only needed during budgeting or when viewing reports.
 - **`stashflow-api`** runs as a container app in the shared environment, with `minReplicas = 0`.
   - REST only, JWT bearer only, and CORS restricted to the Static Web App's origin.
   - Connects to its free-tier database with its managed identity.
-  - Data Protection keys are persisted to Blob Storage, as platform ADR-0004 requires.
+  - Data Protection keys aren't persisted: the API uses bearer tokens only, so nothing depends on them. Platform ADR-0004 leaves this to each .NET app. Revisit it if a feature starts using Data Protection, such as cookies or antiforgery (PA-413).
 - **`stashflow-migrations`** is a manually triggered Container Apps Job with its own image, `stashflow-migrations`. CI starts it and waits for it to succeed before rolling out a new API revision, so migrations run inside Azure as platform ADR-0005 requires.
 - **No scheduled jobs in v1.**
   - FX rates, prices, broker positions and bank balances are fetched **on demand**, when budgeting, a report or the forecast needs data that isn't cached yet. They're then stored (`FxRate`, `PriceQuote`, `Holding`, `BalanceSnapshot` as a prefill).

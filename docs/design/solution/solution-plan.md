@@ -280,7 +280,6 @@ Plus **FC-M1**: handle `UserRegistered` (MSG-06) → seed the three default scen
 | User-assigned identities | `id-stashflow-api`, `id-stashflow-migrations` | phase 1 | Database users created by platform (§5.2) |
 | Container app | `ca-stashflow-api` | phase 1 | Shared environment, min 0 / max 1 replica, 0.25 vCPU / 0.5 GiB, ingress HTTPS on 8080, image `ghcr.io/lukaszkot/stashflow-api` (Terraform sets the first image only) |
 | Container Apps Job | `caj-stashflow-migrate` | phase 1 | Manual trigger, image `stashflow-migrations`, started by CI before each rollout |
-| Storage account + container | `ststashflow<suffix>` / `dataprotection` | phase 1 | ASP.NET Data Protection keys (platform ADR-0004). LRS, cool tier not needed |
 | Application Insights | `appi-stashflow` | phase 1 | Workspace-based on platform's shared Log Analytics. Sampling on, 30-day retention |
 | Static Web App | `stapp-stashflow` | phase 1 | Free plan |
 | Service Bus namespace (**Basic**) | `sb-stashflow-<suffix>` | phase 1 | Queues `sbq-access`, `sbq-ledger`, `sbq-budgeting`, `sbq-forecasting` (max delivery 10, dead-lettering on expiry, Basic's maximum TTL of 14 days, counted from `PublishAt` for scheduled messages). Local auth disabled; RBAC only: the API identity gets *Azure Service Bus Data Sender* + *Data Receiver* on the namespace (ADR-0004) |
@@ -347,7 +346,6 @@ Unit prices are from the Azure Retail Prices API (West Europe and Poland Central
 | Container app + job | ~0 | Scales to zero; one user, a few sessions a month, within the free monthly grant |
 | SQL database | 0 | Free-tier database (platform ADR-0005); the database wakes only on use |
 | Static Web App | 0 | Free plan |
-| Storage (Data Protection keys) | < $0.01 | A few KB, LRS, $0.02 per GB |
 | Application Insights | ~0 | Low volume. The first 5 GB a month are free, then $2.99 per GB, shared with everything else on that allowance |
 | Key Vault (phase 5+) | < $0.10 | A handful of secret reads a month |
 | Service Bus Basic | ≤ $0.02 | $0.05 per million operations, no base fee. KEDA checks four queues every 30 seconds, about 350,000 checks a month if they're billed; messages add thousands |
