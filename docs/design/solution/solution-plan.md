@@ -268,7 +268,7 @@ Plus **FC-M1**: handle `UserRegistered` (MSG-06) → seed the three default scen
   - system categories;
   - the *Unallocated* envelope for each new account (Ledger handles that on account creation);
   - the three default scenarios.
-- Migrations run as the `id-stashflow-migrations` identity (`db_owner`). The API identity gets `db_datareader` + `db_datawriter` + `EXECUTE`.
+- Migrations run as the `id-stashflow-migrations` identity, which platform adds to `db_owner` (PA-409). Platform gives the API identity a database user with no roles, so Access's first migration grants it `db_datareader` + `db_datawriter` + `EXECUTE` (platform ADR-0005, PA-417). The migration skips the grants when that user doesn't exist (local and test databases).
 
 ## 5. Infrastructure
 
@@ -293,7 +293,7 @@ Plus **FC-M1**: handle `UserRegistered` (MSG-06) → seed the three default scen
 1. `infra/bootstrap`: add `stashflow` to the `apps` list. This creates the resource group, the state container and the CI identity (ADR-0007). The owner applies it locally.
 2. `infra/main`:
    - the `stashflow` free-tier database on the shared SQL server;
-   - database users: `id-stashflow-api` (reader, writer, execute) and `id-stashflow-migrations` (db_owner), plus the owner;
+   - database users: `id-stashflow-migrations` (`db_owner`), `id-stashflow-api` (no roles; Stashflow's first migration grants them, §4.3) and the owner (read-only);
    - grants in `app_grants.tf` on the Container Apps environment and the Log Analytics workspace.
 3. `workspace.dsl`: the C4 delta below.
 4. GitHub settings in `stashflow`, following Tempo's README table: client, tenant and subscription ids, state and environment ids.
